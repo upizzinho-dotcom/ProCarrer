@@ -1,0 +1,375 @@
+
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PRO CAREER 3.5</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#10151d;color:#f2f4f8;font-family:Arial,sans-serif}
+header{background:#087b52;padding:24px;text-align:center}
+header h1{margin:0;font-size:32px;letter-spacing:3px}
+header p{margin:7px 0 0;color:#d5f5e7}
+main{max-width:1000px;margin:25px auto;padding:15px}
+.panel{background:#1b2430;border:1px solid #303d4d;border-radius:13px;padding:20px;margin-bottom:18px}
+h2{margin-top:0;color:#54d69c}
+input,select,button{padding:12px;border-radius:7px;border:1px solid #425064;background:#111923;color:white;font-size:15px;width:100%;margin:6px 0}
+button{background:#078653;border:0;font-weight:bold;cursor:pointer}
+button:hover{background:#06a66a}
+button:disabled{opacity:.4;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.stat{background:#111923;padding:14px;border-radius:9px;text-align:center}
+.stat strong{display:block;font-size:25px;color:#55d99e;margin-top:5px}
+.player{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.rating{font-size:42px;font-weight:bold;color:#58e0a1}
+.small{color:#aab6c5;font-size:13px}
+.news{padding:12px;border-left:3px solid #28b87b;background:#111923;margin:9px 0;border-radius:5px}
+.hidden{display:none}
+table{width:100%;border-collapse:collapse}
+td,th{padding:10px;text-align:left;border-bottom:1px solid #344151}
+th{color:#62dba5}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.actions button{flex:1;min-width:130px}
+@media(max-width:600px){.grid,.stats{grid-template-columns:repeat(2,1fr)}main{padding:10px}}
+</style>
+</head>
+<body>
+<header>
+<h1>PRO CAREER</h1>
+<p>Constrói a tua carreira. Escreve a tua história.</p>
+</header>
+<main>
+
+<section class="panel" id="creation">
+<h2>CRIAR JOGADOR</h2>
+<div class="grid">
+<div><label>Nome</label><input id="name" placeholder="Nome do jogador"></div>
+<div><label>Idade</label><input id="age" type="number" min="16" max="35" value="18"></div>
+<div><label>Nacionalidade</label>
+<select id="nation"></select></div>
+<div><label>Posição</label>
+<select id="position">
+<option>PL</option><option>EE</option><option>ED</option>
+<option>MO</option><option>MC</option><option>MD</option>
+<option>ME</option><option>DC</option><option>DD</option>
+<option>DE</option><option>GR</option>
+</select></div>
+<div><label>Pé preferido</label>
+<select id="foot"><option>Direito</option><option>Esquerdo</option><option>Ambidestro</option></select></div>
+<div><label>Clube inicial</label>
+<select id="club"></select></div>
+</div>
+<p class="small">O overall inicial será sorteado entre 50 e 65. O potencial será sorteado entre 70 e 95.</p>
+<button onclick="createPlayer()">COMEÇAR CARREIRA</button>
+</section>
+
+<section id="career" class="hidden">
+<div class="panel">
+<div class="player">
+<div class="rating" id="rating">60</div>
+<div>
+<h2 id="playerName">Jogador</h2>
+<div id="playerInfo"></div>
+<div class="small" id="clubInfo"></div>
+</div>
+</div>
+</div>
+
+<div class="panel">
+<h2>ATRIBUTOS E CARREIRA</h2>
+<div class="stats">
+<div class="stat">Potencial<strong id="potential">85</strong></div>
+<div class="stat">Idade<strong id="playerAge">18</strong></div>
+<div class="stat">Valor<strong id="value">€0</strong></div>
+<div class="stat">Salário<strong id="salary">€0</strong></div>
+</div>
+</div>
+
+<div class="panel">
+<h2>ÉPOCA ATUAL</h2>
+<div class="stats">
+<div class="stat">Jogos<strong id="apps">0</strong></div>
+<div class="stat">Golos<strong id="goals">0</strong></div>
+<div class="stat">Assistências<strong id="assists">0</strong></div>
+<div class="stat">Nota média<strong id="average">-</strong></div>
+</div>
+<p id="seasonInfo" class="small"></p>
+<div class="actions">
+<button onclick="simulateSeason()" id="simulate">SIMULAR ÉPOCA</button>
+<button onclick="retire()" id="retire" class="hidden">REFORMAR-ME</button>
+</div>
+</div>
+
+<div class="panel hidden" id="report">
+<h2>RELATÓRIO DA ÉPOCA</h2>
+<div id="reportText"></div>
+<div id="offers"></div>
+<div id="promotion"></div>
+</div>
+
+<div class="panel">
+<h2>PALMARÉS</h2>
+<div id="trophies">Ainda sem títulos.</div>
+</div>
+
+<div class="panel">
+<h2>HISTÓRICO DE CARREIRA</h2>
+<div id="history">A tua carreira começa agora.</div>
+</div>
+</section>
+</main>
+
+<script>
+const countries = [
+"Portugal","Brasil","Argentina","Espanha","França","Alemanha","Inglaterra",
+"Itália","Países Baixos","Bélgica","Uruguai","Colômbia","México","Estados Unidos",
+"Canadá","Japão","Coreia do Sul","Austrália","Marrocos","Senegal","Nigéria",
+"Costa do Marfim","Gana","Camarões","Egito","Argélia","Tunísia","África do Sul",
+"Suíça","Áustria","Croácia","Sérvia","Polónia","Suécia","Noruega","Dinamarca",
+"Finlândia","Turquia","Grécia","Escócia","País de Gales","Irlanda","Irlanda do Norte",
+"Ucrânia","Roménia","Chéquia","Eslováquia","Eslovénia","Hungria","Albânia",
+"Kosovo","Islândia","Geórgia","Arménia","Rússia","China","Arábia Saudita",
+"Cabo Verde","Angola","Moçambique","Guiné-Bissau","Jamaica","Chile","Paraguai",
+"Peru","Equador","Bolívia","Venezuela","Costa Rica","Honduras","Panamá",
+"Nova Zelândia","Irão","Iraque","Catar","Emirados Árabes Unidos","Uzbequistão"
+];
+const clubs = [
+"Benfica B","Sporting B","FC Porto B","Bayern II","Ajax U21",
+"Real Sociedad B","Brighton U21","Benfica","Sporting","FC Porto",
+"Real Madrid","Barcelona","Atlético Madrid","Manchester City",
+"Manchester United","Liverpool","Arsenal","Chelsea","Tottenham",
+"Brighton","Southampton","Derby County","Bayern München","Borussia Dortmund",
+"RB Leipzig","Bayer Leverkusen","Inter","Milan","Juventus","Napoli",
+"PSG","Marseille","Lyon","Ajax","PSV","Feyenoord","Club Brugge",
+"Celtic","Rangers","Galatasaray","Fenerbahçe","Al Nassr","Al Hilal"
+];
+const parentClubs = {
+"Benfica B":"Benfica","Sporting B":"Sporting","FC Porto B":"FC Porto",
+"Bayern II":"Bayern München","Ajax U21":"Ajax",
+"Real Sociedad B":"Real Sociedad","Brighton U21":"Brighton"
+};
+const markets = [
+"Benfica","Sporting","FC Porto","Braga","Vitória SC","Real Madrid","Barcelona",
+"Atlético Madrid","Sevilla","Villarreal","Manchester City","Manchester United",
+"Liverpool","Arsenal","Chelsea","Tottenham","Brighton","Southampton",
+"Derby County","Bayern München","Borussia Dortmund","RB Leipzig",
+"Bayer Leverkusen","Inter","Milan","Juventus","Napoli","PSG","Marseille",
+"Lyon","Ajax","PSV","Feyenoord","Club Brugge","Celtic","Rangers",
+"Galatasaray","Fenerbahçe","Al Nassr","Al Hilal"
+];
+
+let p=null;
+let season=1;
+let history=[];
+let trophies=[];
+let retired=false;
+
+const $=id=>document.getElementById(id);
+const rand=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const chance=n=>Math.random()<n;
+const money=n=>"€"+Math.round(n).toLocaleString("pt-PT");
+
+countries.forEach(c=>$("nation").add(new Option(c,c)));
+clubs.forEach(c=>$("club").add(new Option(c,c)));
+
+function createPlayer(){
+ const name=$("name").value.trim();
+ if(!name){alert("Introduz o nome do jogador.");return}
+ const age=Number($("age").value);
+ if(age<16||age>35){alert("A idade deve estar entre 16 e 35 anos.");return}
+ const overall=rand(50,65);
+ p={
+  name,age,nation:$("nation").value,pos:$("position").value,
+  foot:$("foot").value,club:$("club").value,
+  overall,potential:rand(Math.max(70,overall),95),
+  value:100000,salary:5000,role:"Jogador de rotação",
+  apps:0,goals:0,assists:0,avg:0,minutes:0,
+  injuries:0,loan:false
+ };
+ p.value=Math.round(150000*Math.pow(1.13,overall-50));
+ p.salary=Math.round(1200*Math.pow(1.17,overall-50));
+ $("creation").classList.add("hidden");
+ $("career").classList.remove("hidden");
+ update();
+ addHistory("Início de carreira no "+p.club+". Overall inicial: "+p.overall+". Potencial: "+p.potential+".");
+}
+
+function update(){
+ $("rating").textContent=p.overall;
+ $("playerName").textContent=p.name;
+ $("playerInfo").textContent=p.age+" anos | "+p.nation+" | "+p.pos+" | Pé "+p.foot;
+ $("clubInfo").textContent=p.club+" • "+p.role;
+ $("potential").textContent=p.potential;
+ $("playerAge").textContent=p.age;
+ $("value").textContent=money(p.value);
+ $("salary").textContent=money(p.salary)+"/semana";
+ $("apps").textContent=p.apps;
+ $("goals").textContent=p.goals;
+ $("assists").textContent=p.assists;
+ $("average").textContent=p.avg?p.avg.toFixed(2):"-";
+ $("seasonInfo").textContent="Época "+season+" | "+(p.injuries?"Lesões nesta época: "+p.injuries:"Sem lesões");
+ $("trophies").innerHTML=trophies.length?trophies.map(t=>"<div class='news'>🏆 "+t+"</div>").join(""):"Ainda sem títulos.";
+ $("history").innerHTML=history.slice().reverse().map(x=>"<div class='news'>"+x+"</div>").join("");
+ if(p.age>=32&&!retired)$("retire").classList.remove("hidden");
+}
+
+function addHistory(t){history.push("Época "+season+": "+t)}
+
+function simulateSeason(){
+ if(retired)return;
+ $("report").classList.remove("hidden");
+ $("offers").innerHTML="";
+ $("promotion").innerHTML="";
+ const old=p.overall;
+ const oldClub=p.club;
+ const oldAge=p.age;
+ const teamLevel=clubLevel(p.club);
+ let apps=rand(17,34);
+ if(p.role==="Suplente")apps=rand(5,19);
+ if(p.role==="Recém-promovido")apps=rand(4,16);
+ if(p.role==="Titular")apps=rand(25,42);
+ if(p.age>=34)apps=Math.round(apps*.85);
+ let injury=chance(.13);
+ if(injury){apps=Math.max(2,apps-rand(5,15));p.injuries++}
+ let minutes=apps*rand(48,85);
+ let output=positionOutput(p.pos);
+ let factor=(p.overall/70)*teamLevel;
+ let goals=Math.round(apps*output.g*factor*rand(75,125)/100);
+ let assists=Math.round(apps*output.a*factor*rand(75,125)/100);
+ if(p.pos==="GR"){goals=0;assists=0}
+ goals=Math.round(goals*Math.min(1,minutes/(apps*75)));
+ assists=Math.round(assists*Math.min(1,minutes/(apps*75)));
+ let avg=6.1+(p.overall-55)*.018+goals*.035+assists*.025+(apps>25?.2:0)+((p.overall<65)?-.15:0);
+ avg=Math.max(5.8,Math.min(8.7,avg+(Math.random()-.5)*.6));
+ p.apps=apps;p.goals=goals;p.assists=assists;p.avg=avg;p.minutes=minutes;
+
+ let ageFactor=p.age<23?1.25:p.age<27?1:p.age<30?.55:p.age<33?-.25:-.8;
+ let performance=(avg-6.5)*.65;
+ let growth=ageFactor+performance;
+ if(p.overall>=p.potential)growth=Math.min(0,growth);
+ growth=Math.round(Math.max(-2,Math.min(4,growth)));
+ p.overall=Math.max(40,Math.min(p.potential,p.overall+growth));
+ if(p.age>=30&&chance(.35))p.overall=Math.max(40,p.overall-1);
+ p.age++;
+ p.value=Math.round(p.value*(1+growth*.12)+(goals+assists)*p.value*.002);
+ p.value=Math.max(10000,p.value);
+ p.salary=Math.round(p.salary*(1+Math.max(0,growth)*.12));
+ p.role=p.overall>=80?"Titular":p.overall>=68?"Jogador de rotação":"Suplente";
+
+ let won=winTrophy(teamLevel,p.overall,p.club);
+ if(won)trophies.push(won);
+ let report="<p><b>"+oldClub+"</b> — "+(p.age-1)+"/"+p.age+"</p>"+
+ "<p>"+apps+" jogos | "+minutes+" minutos | "+goals+" golos | "+assists+" assistências</p>"+
+ "<p>Nota média: <b>"+avg.toFixed(2)+"</b></p>"+
+ "<p>Overall: "+old+" → <b>"+p.overall+"</b> ("+(p.overall-old>=0?"+":"")+(p.overall-old)+")</p>"+
+ "<p>Valor de mercado: "+money(p.value)+"</p>";
+ if(injury)report+="<p>⚠️ Uma lesão afetou a tua época.</p>";
+ if(won)report+="<p>🏆 Conquistaste: "+won+"</p>";
+ if(growth>0)report+="<p>📈 Evoluíste graças ao teu desempenho e potencial.</p>";
+ if(growth<0)report+="<p>📉 O teu overall desceu nesta época.</p>";
+ $("reportText").innerHTML=report;
+ addHistory(apps+" jogos, "+goals+" golos, "+assists+" assistências, média "+avg.toFixed(2)+". Overall "+old+" → "+p.overall+".");
+ checkPromotion();
+ generateOffers();
+ update();
+ season++;
+}
+
+function positionOutput(pos){
+ const data={
+ PL:{g:.43,a:.10},EE:{g:.25,a:.22},ED:{g:.25,a:.22},
+ MO:{g:.20,a:.25},MC:{g:.09,a:.15},MD:{g:.055,a:.19},
+ ME:{g:.055,a:.19},DC:{g:.035,a:.025},DD:{g:.025,a:.09},
+ DE:{g:.025,a:.09},GR:{g:0,a:0}
+ };
+ return data[pos]||data.MC;
+}
+
+function clubLevel(club){
+ if(["Benfica B","Sporting B","FC Porto B","Bayern II","Ajax U21","Real Sociedad B","Brighton U21"].includes(club))return .7;
+ if(["Real Madrid","Manchester City","Bayern München","PSG","Liverpool","Barcelona"].includes(club))return 1.25;
+ if(["Benfica","Sporting","FC Porto","Arsenal","Inter","Milan","Dortmund","Atlético Madrid"].includes(club))return 1.08;
+ return .9;
+}
+
+function winTrophy(level,overall,club){
+ const reserves=club.includes("B")||club.includes("II")||club.includes("U21");
+ if(reserves){
+  if(chance(.18))return "Campeonato de reservas";
+  return null;
+ }
+ if(chance(.025*level))return "Competição continental";
+ if(chance(.07*level))return "Taça nacional";
+ if(chance(.13*level))return "Campeonato nacional";
+ return null;
+}
+
+function checkPromotion(){
+ const parent=parentClubs[p.club];
+ if(!parent)return;
+ const eligible=p.overall>=65&&p.age<=24&&p.avg>=6.8&&p.apps>=15;
+ if(eligible&&chance(.55)){
+  $("promotion").innerHTML="<div class='news'><b>📣 INTERESSE DA EQUIPA PRINCIPAL</b><p>"+parent+" está a considerar promover-te à equipa A.</p><button onclick='promote()'>ACEITAR PROMOÇÃO</button></div>";
+ }
+}
+
+function promote(){
+ const old=p.club;
+ p.club=parentClubs[old];
+ p.role="Recém-promovido";
+ p.salary=Math.round(p.salary*1.6);
+ addHistory("Promovido de "+old+" para a equipa principal do "+p.club+".");
+ $("promotion").innerHTML="<div class='news'>Promoção confirmada! Agora fazes parte da equipa principal do "+p.club+".</div>";
+ update();
+}
+
+function generateOffers(){
+ if(!chance(.58))return;
+ let eligible=markets.filter(c=>c!==p.club);
+ let count=chance(.25)?2:1;
+ let selected=[];
+ for(let i=0;i<count&&eligible.length;i++){
+  let possible=eligible.filter(c=>{
+   let level=clubLevel(c);
+   if(p.overall<65&&level>1.1)return false;
+   if(p.overall<73&&["Real Madrid","Manchester City","Bayern München","PSG"].includes(c))return false;
+   return true;
+  });
+  if(!possible.length)break;
+  let c=possible[rand(0,possible.length-1)];
+  selected.push(c);eligible=eligible.filter(x=>x!==c);
+ }
+ if(!selected.length)return;
+ $("offers").innerHTML="<h3>📩 Propostas de transferência</h3>"+selected.map((c,i)=>
+ "<div class='news'><b>"+c+"</b><p>Proposta para integrar o plantel.</p><button onclick='acceptOffer("+i+")'>ACEITAR PROPOSTA</button></div>"
+ ).join("");
+ window.pendingOffers=selected;
+}
+
+function acceptOffer(i){
+ const c=window.pendingOffers[i];
+ const old=p.club;
+ p.club=c;
+ p.role=p.overall>=78?"Jogador de rotação":"Recém-promovido";
+ p.salary=Math.round(p.salary*(clubLevel(c)/clubLevel(old))*1.3);
+ addHistory("Transferência: "+old+" → "+c+".");
+ $("offers").innerHTML="<div class='news'>Transferência concluída! És agora jogador do "+c+".</div>";
+ update();
+}
+
+function retire(){
+ if(p.age<32||retired)return;
+ if(!confirm("Queres mesmo terminar a tua carreira?"))return;
+ retired=true;
+ $("simulate").disabled=true;
+ $("retire").disabled=true;
+ $("report").classList.remove("hidden");
+ $("reportText").innerHTML="<h3>🏁 FIM DE CARREIRA</h3><p>"+p.name+" terminou a carreira aos "+p.age+" anos.</p><p>Overall final: "+p.overall+"</p><p>Clube final: "+p.club+"</p><p>Épocas disputadas: "+(season-1)+"</p><p>Títulos conquistados: "+trophies.length+"</p>";
+ addHistory("Reforma aos "+p.age+" anos. Overall final: "+p.overall+".");
+ update();
+}
+</script>
+</body>
+</html>
