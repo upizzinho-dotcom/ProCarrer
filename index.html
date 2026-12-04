@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PRO CAREER 3.7</title>
+<title>PRO CAREER 3.8</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#10151d;color:#f2f4f8;font-family:Arial,sans-serif}
@@ -39,8 +39,9 @@ hr{border:0;border-top:1px solid #344151;margin:17px 0}
 <header>
 <h1>PRO CAREER</h1>
 <p>Constrói a tua carreira. Escreve a tua história.</p>
-<div class="small">VERSION 3.7</div>
+<div class="small">VERSION 3.8</div>
 </header>
+
 <main>
 <section class="panel" id="creation">
 <h2>CRIAR JOGADOR</h2>
@@ -58,7 +59,7 @@ hr{border:0;border-top:1px solid #344151;margin:17px 0}
 <select id="foot"><option>Direito</option><option>Esquerdo</option><option>Ambidestro</option></select></div>
 <div><label>Clube inicial</label><select id="club"></select></div>
 </div>
-<p class="small">Overall inicial sorteado entre 50 e 65. Potencial sorteado entre 70 e 95.</p>
+<p class="small">Overall inicial aleatório entre 50 e 65. Potencial aleatório entre 70 e 95.</p>
 <button onclick="createPlayer()">COMEÇAR CARREIRA</button>
 </section>
 
@@ -73,6 +74,7 @@ hr{border:0;border-top:1px solid #344151;margin:17px 0}
 </div>
 </div>
 </div>
+
 <div class="panel">
 <h2>CARREIRA</h2>
 <div class="stats">
@@ -82,6 +84,7 @@ hr{border:0;border-top:1px solid #344151;margin:17px 0}
 <div class="stat">Salário<strong id="salary">€0</strong></div>
 </div>
 </div>
+
 <div class="panel">
 <h2>ÉPOCA ATUAL</h2>
 <div class="stats">
@@ -96,6 +99,7 @@ hr{border:0;border-top:1px solid #344151;margin:17px 0}
 <button onclick="retire()" id="retire" class="hidden">REFORMAR-ME</button>
 </div>
 </div>
+
 <div class="panel hidden" id="report">
 <h2>RELATÓRIO DA ÉPOCA</h2>
 <div id="reportText"></div>
@@ -103,16 +107,19 @@ hr{border:0;border-top:1px solid #344151;margin:17px 0}
 <div id="promotion"></div>
 <div id="offers"></div>
 </div>
+
 <div class="panel">
 <h2>PALMARÉS</h2>
 <div id="trophies">Ainda sem títulos.</div>
 </div>
+
 <div class="panel">
 <h2>HISTÓRICO DE CARREIRA</h2>
 <div id="history">A tua carreira começa agora.</div>
 </div>
 </section>
 </main>
+
 <script>
 const countries = [
 "Afeganistão","África do Sul","Albânia","Alemanha","Andorra","Angola",
@@ -164,6 +171,7 @@ const parentClubs={
 "Bayern II":"Bayern München","Ajax U21":"Ajax",
 "Real Sociedad B":"Real Sociedad","Brighton U21":"Brighton"
 };
+
 const reserveClubs=Object.keys(parentClubs);
 
 const markets=[
@@ -212,6 +220,7 @@ function createPlayer(){
  if(!name){alert("Introduz o nome do jogador.");return}
  const age=Number($("age").value);
  if(age<16||age>35){alert("A idade deve estar entre 16 e 35 anos.");return}
+
  const overall=rand(50,65);
  p={
   name,age,nation:$("nation").value,pos:$("position").value,
@@ -223,6 +232,7 @@ function createPlayer(){
   apps:0,goals:0,assists:0,avg:0,minutes:0,
   injuries:0,loan:false,parentClub:null,loanSeasonsLeft:0
  };
+
  $("creation").classList.add("hidden");
  $("career").classList.remove("hidden");
  addHistory("Início de carreira no "+p.club+". Overall: "+p.overall+". Potencial: "+p.potential+".");
@@ -245,27 +255,36 @@ function update(){
  $("assists").textContent=p.assists;
  $("average").textContent=p.avg?p.avg.toFixed(2):"-";
  $("seasonInfo").textContent="Época "+season+" | "+(p.loan?"Empréstimo: "+p.parentClub:"Clube: "+p.club)+(p.injuries?" | Lesões: "+p.injuries:"");
+
  $("trophies").innerHTML=trophies.length?trophies.map(t=>"<div class='news'>🏆 "+t+"</div>").join(""):"Ainda sem títulos.";
  $("history").innerHTML=history.slice().reverse().map(x=>"<div class='news'>"+x+"</div>").join("");
+
  if(p.age>=32&&!retired)$("retire").classList.remove("hidden");
  else $("retire").classList.add("hidden");
 }
 
 function positionOutput(pos){
  const data={
- PL:{g:.43,a:.10},EE:{g:.25,a:.22},ED:{g:.25,a:.22},
- MO:{g:.20,a:.25},MC:{g:.09,a:.15},MD:{g:.055,a:.19},
- ME:{g:.055,a:.19},DC:{g:.035,a:.025},DD:{g:.025,a:.09},
- DE:{g:.025,a:.09},GR:{g:0,a:0}
+  PL:{g:.68,a:.13},
+  EE:{g:.38,a:.30},
+  ED:{g:.38,a:.30},
+  MO:{g:.32,a:.34},
+  MC:{g:.15,a:.24},
+  MD:{g:.09,a:.29},
+  ME:{g:.09,a:.29},
+  DC:{g:.055,a:.035},
+  DD:{g:.035,a:.15},
+  DE:{g:.035,a:.15},
+  GR:{g:0,a:0}
  };
  return data[pos]||data.MC;
 }
 
 function clubLevel(club){
- if(reserveClubs.includes(club))return .7;
- if(["Real Madrid","Manchester City","Bayern München","PSG","Liverpool","Barcelona"].includes(club))return 1.25;
- if(["Benfica","Sporting","FC Porto","Arsenal","Inter","Milan","Borussia Dortmund","Atlético Madrid"].includes(club))return 1.08;
- return .9;
+ if(reserveClubs.includes(club))return .85;
+ if(["Real Madrid","Manchester City","Bayern München","PSG","Liverpool","Barcelona"].includes(club))return 1.15;
+ if(["Benfica","Sporting","FC Porto","Arsenal","Inter","Milan","Borussia Dortmund","Atlético Madrid"].includes(club))return 1.05;
+ return .95;
 }
 
 function winTrophy(level,overall,club){
@@ -276,37 +295,89 @@ function winTrophy(level,overall,club){
  return null;
 }
 
+/* NOTAS: o desempenho individual tem agora maior influência */
 function calculateRating(apps,goals,assists,pos,overall){
- let score=6.65;
- score+=(overall-65)*.012;
- score+=Math.min(goals*.035,1.0);
- score+=Math.min(assists*.025,.65);
- if(apps>=28)score+=.12;
- if(apps<12)score-=.15;
- if(pos==="DC"||pos==="DD"||pos==="DE"||pos==="GR")score+=.1;
- return Math.max(6.0,Math.min(8.7,score+(Math.random()-.5)*.45));
+ if(apps===0)return 6.5;
+
+ let score=6.55;
+ const goalRate=goals/apps;
+ const assistRate=assists/apps;
+
+ score+=Math.min(goalRate*1.35,1.35);
+ score+=Math.min(assistRate*.95,.75);
+
+ if(pos==="PL")score+=goalRate>.45?.25:0;
+ if(["EE","ED","MO"].includes(pos))score+=assistRate>.25?.15:0;
+ if(["DC","DD","DE","GR"].includes(pos))score+=.12;
+
+ if(apps>=28)score+=.15;
+ if(apps<10)score-=.15;
+
+ /* Jogadores de overall baixo podem destacar-se */
+ if(overall<65&&goalRate>.55)score+=.35;
+ if(overall<65&&assistRate>.35)score+=.25;
+
+ return Math.max(5.8,Math.min(9.5,score+(Math.random()-.5)*.5));
 }
 
+/* EVOLUÇÃO: grandes épocas podem gerar +8, +9 ou +10 */
 function calculateGrowth(){
  const age=p.age;
  const gap=p.potential-p.overall;
- let ageBonus=age<=20?1.4:age<=22?1.2:age<=24?1:age<=26?.65:age<=28?.25:age<=30?-.2:age<=32?-.6:-1;
- let performanceBonus=(p.avg-6.5)*1.5;
- let minutesBonus=p.apps>=30?.7:p.apps>=22?.4:p.apps>=12?0:-.5;
- let potentialBonus=gap>=15?.6:gap>=8?.35:gap>=4?.15:0;
- let growth=ageBonus+performanceBonus+minutesBonus+potentialBonus;
- if(p.overall>=p.potential)growth=Math.min(-.2,growth);
- if(p.overall>=p.potential-2)growth=Math.min(1,growth);
- if(age>=33)growth=Math.min(0,growth);
- if(age>=36)growth-=.5;
- return Math.round(Math.max(-2,Math.min(4,growth)));
+
+ let ageBonus;
+ if(age<=18)ageBonus=2.3;
+ else if(age<=20)ageBonus=2.1;
+ else if(age<=22)ageBonus=1.8;
+ else if(age<=24)ageBonus=1.4;
+ else if(age<=26)ageBonus=.9;
+ else if(age<=28)ageBonus=.35;
+ else if(age<=30)ageBonus=0;
+ else if(age<=32)ageBonus=-.5;
+ else ageBonus=-1;
+
+ /* A nota média é agora o fator mais importante */
+ let performanceBonus=(p.avg-6.6)*3.2;
+
+ /* Minutos e jogos dão oportunidades de desenvolvimento */
+ let minutesBonus=p.apps>=32?1.5:p.apps>=25?1.1:p.apps>=18?.6:p.apps>=10?.1:-.8;
+
+ /* Margem até ao potencial */
+ let potentialBonus=gap>=25?1.8:gap>=18?1.5:gap>=12?1.1:gap>=7?.7:gap>=3?.3:0;
+
+ /* Produção ofensiva recompensa épocas excecionais */
+ let productionBonus=0;
+ if(p.pos==="PL"&&p.goals>=25)productionBonus+=1.3;
+ else if(p.pos==="PL"&&p.goals>=18)productionBonus+=.8;
+ else if(p.pos==="PL"&&p.goals>=12)productionBonus+=.4;
+
+ if(["EE","ED","MO"].includes(p.pos)){
+  if(p.goals+p.assists>=30)productionBonus+=1.2;
+  else if(p.goals+p.assists>=20)productionBonus+=.7;
+  else if(p.goals+p.assists>=12)productionBonus+=.3;
+ }
+
+ let growth=ageBonus+performanceBonus+minutesBonus+potentialBonus+productionBonus;
+
+ /* Perto do potencial, a progressão abranda */
+ if(gap<=2)growth=Math.min(growth,.8);
+ else if(gap<=5)growth=Math.min(growth,2.5);
+ else if(gap<=9)growth=Math.min(growth,5);
+
+ /* Jogadores mais velhos não recebem grandes saltos */
+ if(age>=30)growth=Math.min(growth,2);
+ if(age>=33)growth=Math.min(growth,0);
+
+ return Math.round(Math.max(-2,Math.min(10,growth)));
 }
 
 function simulateSeason(){
  if(retired)return;
+
  $("report").classList.remove("hidden");
  $("offers").innerHTML="";
  $("promotion").innerHTML="";
+
  const old=p.overall;
  const oldClub=p.club;
  const wasLoan=p.loan;
@@ -317,37 +388,49 @@ function simulateSeason(){
   apps=rand(29,39);
   p.role="Titular";
  }else{
-  apps=rand(18,34);
-  if(p.role==="Suplente")apps=rand(7,19);
-  if(p.role==="Recém-promovido")apps=rand(6,18);
-  if(p.role==="Titular")apps=rand(26,42);
+  apps=rand(20,35);
+  if(p.role==="Suplente")apps=rand(9,21);
+  if(p.role==="Recém-promovido")apps=rand(8,20);
+  if(p.role==="Titular")apps=rand(28,43);
  }
+
  if(p.age>=34)apps=Math.round(apps*.85);
 
- const injury=chance(.10);
- if(injury)apps=Math.max(2,apps-rand(4,12));
+ const injury=chance(.09);
+ if(injury)apps=Math.max(2,apps-rand(3,10));
  if(injury)p.injuries++;
 
- const minutes=apps*rand(wasLoan?68:55,wasLoan?88:88);
+ const minutes=apps*rand(wasLoan?72:62,wasLoan?90:90);
  const output=positionOutput(p.pos);
- const factor=(p.overall/70)*teamLevel;
- let goals=Math.round(apps*output.g*factor*rand(85,120)/100);
- let assists=Math.round(apps*output.a*factor*rand(85,120)/100);
- if(p.pos==="GR"){goals=0;assists=0}
- const playingFactor=Math.min(1,minutes/(apps*75));
- goals=Math.round(goals*playingFactor);
- assists=Math.round(assists*playingFactor);
 
- p.apps=apps;p.goals=goals;p.assists=assists;p.minutes=minutes;
+ /* A qualidade individual influencia, mas não destrói a produção dos jovens */
+ const qualityFactor=.78+(p.overall/150);
+ const clubFactor=teamLevel;
+ const randomFactor=rand(85,120)/100;
+ const minutesFactor=Math.min(1,minutes/(apps*75));
+
+ let goals=Math.round(apps*output.g*qualityFactor*clubFactor*randomFactor*minutesFactor);
+ let assists=Math.round(apps*output.a*qualityFactor*clubFactor*randomFactor*minutesFactor);
+
+ if(p.pos==="GR"){goals=0;assists=0}
+
+ p.apps=apps;
+ p.goals=goals;
+ p.assists=assists;
+ p.minutes=minutes;
  p.avg=calculateRating(apps,goals,assists,p.pos,p.overall);
 
  const growth=calculateGrowth();
+
  p.overall=Math.max(40,Math.min(p.potential,p.overall+growth));
  p.age++;
- p.value=Math.max(10000,Math.round(p.value*(1+growth*.16)+(goals+assists)*p.value*.0025));
- p.salary=Math.round(p.salary*(1+Math.max(0,growth)*.14));
 
- if(!wasLoan)p.role=p.overall>=80?"Titular":p.overall>=68?"Jogador de rotação":"Suplente";
+ p.value=Math.max(10000,Math.round(p.value*(1+growth*.13)+(goals+assists)*p.value*.002));
+ p.salary=Math.round(p.salary*(1+Math.max(0,growth)*.12));
+
+ if(!wasLoan){
+  p.role=p.overall>=80?"Titular":p.overall>=68?"Jogador de rotação":"Suplente";
+ }
 
  const won=winTrophy(teamLevel,p.overall,p.club);
  if(won)trophies.push(won);
@@ -358,12 +441,20 @@ function simulateSeason(){
  "<p>Nota média: <b>"+p.avg.toFixed(2)+"</b></p>"+
  "<p>Overall: "+old+" → <b>"+p.overall+"</b> ("+(p.overall-old>=0?"+":"")+(p.overall-old)+")</p>"+
  "<p>Valor de mercado: "+money(p.value)+"</p>";
+
  if(wasLoan)report+="<p>📋 Cumpriste uma época como jogador importante no clube de empréstimo.</p>";
  if(injury)report+="<p>⚠️ Uma lesão afetou a tua época.</p>";
  if(won)report+="<p>🏆 Conquistaste: "+won+"</p>";
- if(growth>0)report+="<p>📈 Evoluíste graças ao teu desempenho, minutos e potencial.</p>";
- if(growth<0)report+="<p>📉 O teu overall desceu nesta época.</p>";
+
+ if(growth>=8)report+="<p>🚀 <b>ÉPOCA EXTRAORDINÁRIA!</b> A tua evolução foi enorme. Os clubes começam a reparar em ti.</p>";
+ else if(growth>=5)report+="<p>🔥 Grande evolução! A tua temporada foi um sucesso.</p>";
+ else if(growth>=2)report+="<p>📈 Evoluíste bastante nesta época.</p>";
+ else if(growth>0)report+="<p>📈 Evoluíste nesta época.</p>";
+ else if(growth<0)report+="<p>📉 O teu overall desceu nesta época.</p>";
+ else report+="<p>O teu overall manteve-se.</p>";
+
  $("reportText").innerHTML=report;
+
  addHistory(apps+" jogos, "+goals+" golos, "+assists+" assistências, média "+p.avg.toFixed(2)+". Overall "+old+" → "+p.overall+".");
 
  if(wasLoan){
@@ -373,7 +464,8 @@ function simulateSeason(){
    p.club=p.parentClub;
    p.parentClub=null;
    p.loan=false;
-   p.role="Jogador de rotação";
+   p.role=p.overall>=75?"Jogador de rotação":"Suplente";
+
    $("reportText").innerHTML+="<div class='news'><b>↩️ FIM DO EMPRÉSTIMO</b><p>Terminaste a época no "+destination+" e regressaste ao "+p.club+".</p></div>";
    addHistory("Regresso ao "+p.club+" após empréstimo ao "+destination+".");
   }
@@ -382,6 +474,7 @@ function simulateSeason(){
   generateOffers();
   generateLoanOffers();
  }
+
  update();
  season++;
 }
@@ -389,7 +482,9 @@ function simulateSeason(){
 function checkPromotion(){
  const parent=parentClubs[p.club];
  if(!parent)return;
- const eligible=p.overall>=65&&p.age<=24&&p.avg>=6.8&&p.apps>=15;
+
+ const eligible=p.overall>=65&&p.age<=24&&p.avg>=7&&p.apps>=15;
+
  if(eligible&&chance(.55)){
   $("promotion").innerHTML="<div class='news'><b>📣 INTERESSE DA EQUIPA PRINCIPAL</b><p>"+parent+" está a considerar promover-te à equipa A.</p><button onclick='promote()'>ACEITAR PROMOÇÃO</button></div>";
  }
@@ -407,36 +502,46 @@ function promote(){
 
 function generateOffers(){
  if(!chance(.58))return;
+
  let eligible=markets.filter(c=>c!==p.club);
  const count=chance(.25)?2:1;
  let selected=[];
+
  for(let i=0;i<count&&eligible.length;i++){
   const possible=eligible.filter(c=>{
-   const level=clubLevel(c);
-   if(p.overall<65&&level>1.1)return false;
+   if(p.overall<65&&clubLevel(c)>1.1)return false;
    if(p.overall<73&&["Real Madrid","Manchester City","Bayern München","PSG"].includes(c))return false;
    return true;
   });
+
   if(!possible.length)break;
+
   const c=possible[rand(0,possible.length-1)];
   selected.push(c);
   eligible=eligible.filter(x=>x!==c);
  }
+
  if(!selected.length)return;
+
  pendingOffers=selected;
+
  $("offers").innerHTML="<h3>📩 PROPOSTAS DE TRANSFERÊNCIA</h3>"+
  selected.map((c,i)=>"<div class='news'><b>"+c+"</b><p>Proposta para integrar o plantel.</p><button onclick='acceptOffer("+i+")'>ACEITAR PROPOSTA</button></div>").join("");
 }
 
 function generateLoanOffers(){
  if(p.loan)return;
+
  const needsMinutes=p.apps<16||p.role==="Suplente"||p.role==="Recém-promovido";
  if(!needsMinutes||p.age>27)return;
  if(!chance(.82))return;
+
  const possible=loanClubs.filter(c=>c.name!==p.club&&c.level>=p.overall-13&&c.level<=p.overall+5);
  if(!possible.length)return;
+
  const shuffled=[...possible].sort(()=>Math.random()-.5);
  pendingLoanOffers=shuffled.slice(0,Math.min(rand(1,3),shuffled.length));
+
  $("offers").innerHTML+="<h3>📨 PROPOSTAS DE EMPRÉSTIMO</h3><p class='small'>Clubes que prometem dar-te minutos.</p>"+
  pendingLoanOffers.map((c,i)=>{
   const role=c.level>=p.overall-5?"Titular garantido":"Jogador importante";
@@ -448,6 +553,7 @@ function acceptLoan(i){
  if(p.loan)return;
  const offer=pendingLoanOffers[i];
  if(!offer)return;
+
  const old=p.club;
  p.parentClub=old;
  p.club=offer.name;
@@ -455,7 +561,9 @@ function acceptLoan(i){
  p.loanSeasonsLeft=1;
  p.role="Titular";
  p.salary=Math.round(p.salary*1.1);
+
  addHistory("Emprestado pelo "+old+" ao "+offer.name+" por uma época, com promessa de titularidade.");
+
  $("offers").innerHTML="<div class='news'><b>EMPRÉSTIMO CONFIRMADO!</b><p>Vais representar o "+p.club+" durante uma época. O clube prometeu-te titularidade.</p></div>";
  update();
 }
@@ -463,10 +571,12 @@ function acceptLoan(i){
 function acceptOffer(i){
  const c=pendingOffers[i];
  if(!c)return;
+
  const old=p.club;
  p.club=c;
  p.role=p.overall>=78?"Jogador de rotação":"Recém-promovido";
  p.salary=Math.round(p.salary*(clubLevel(c)/clubLevel(old))*1.3);
+
  addHistory("Transferência: "+old+" → "+c+".");
  $("offers").innerHTML="<div class='news'>Transferência concluída! És agora jogador do "+c+".</div>";
  update();
@@ -475,11 +585,20 @@ function acceptOffer(i){
 function retire(){
  if(p.age<32||retired)return;
  if(!confirm("Queres mesmo terminar a tua carreira?"))return;
+
  retired=true;
  $("simulate").disabled=true;
  $("retire").disabled=true;
  $("report").classList.remove("hidden");
- $("reportText").innerHTML="<h3>🏁 FIM DE CARREIRA</h3><p>"+p.name+" terminou a carreira aos "+p.age+" anos.</p><p>Overall final: "+p.overall+"</p><p>Clube final: "+p.club+"</p><p>Épocas disputadas: "+(season-1)+"</p><p>Títulos conquistados: "+trophies.length+"</p>";
+
+ $("reportText").innerHTML=
+ "<h3>🏁 FIM DE CARREIRA</h3>"+
+ "<p>"+p.name+" terminou a carreira aos "+p.age+" anos.</p>"+
+ "<p>Overall final: "+p.overall+"</p>"+
+ "<p>Clube final: "+p.club+"</p>"+
+ "<p>Épocas disputadas: "+(season-1)+"</p>"+
+ "<p>Títulos conquistados: "+trophies.length+"</p>";
+
  addHistory("Reforma aos "+p.age+" anos. Overall final: "+p.overall+".");
  update();
 }
