@@ -1,9 +1,10 @@
+
 <!DOCTYPE html>
 <html lang="pt">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PRO CAREER 3.13</title>
+<title>PRO CAREER 3.14</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#10151d;color:#f2f4f8;font-family:Arial,sans-serif}
@@ -38,7 +39,7 @@ hr{border:0;border-top:1px solid #344151;margin:17px 0}
 <header>
 <h1>PRO CAREER</h1>
 <p>Constrói a tua carreira. Escreve a tua história.</p>
-<div class="small">VERSION 3.13</div>
+<div class="small">VERSION 3.14</div>
 </header>
 
 <main>
@@ -277,7 +278,7 @@ registerLeague("França",2,"Ligue 2",["Bordeaux","Saint-Étienne","Auxerre"]);
 registerLeague("Países Baixos",1,"Eredivisie",["Ajax","PSV","Feyenoord","AZ Alkmaar","FC Twente","Utrecht","Go Ahead Eagles","Heerenveen","Groningen","NEC Nijmegen","NAC Breda"]);
 registerLeague("Bélgica",1,"Pro League",["Club Brugge","Anderlecht","Genk","Gent","Standard Liège","Royal Antwerp","Union Saint-Gilloise"]);
 registerLeague("Escócia",1,"Premiership",["Celtic","Rangers","Aberdeen","Hearts","Hibernian"]);
- registerLeague("Turquia",1,"Süper Lig",["Galatasaray","Fenerbahçe","Beşiktaş","Trabzonspor"]);
+registerLeague("Turquia",1,"Süper Lig",["Galatasaray","Fenerbahçe","Beşiktaş","Trabzonspor"]);
 registerLeague("Arábia Saudita",1,"Saudi Pro League",["Al Hilal","Al Nassr","Al Ittihad","Al Ahli","Al Ettifaq","Al Shabab"]);
 registerLeague("Brasil",1,"Série A",["Cruzeiro","Flamengo","Palmeiras","Santos","Corinthians","São Paulo","Grêmio","Internacional","Botafogo","Fluminense","Vasco da Gama","Atlético Mineiro","Athletico Paranaense","Coritiba","Bahia","Fortaleza","Sport Recife","Ceará","Vitória"]);
 registerLeague("Argentina",1,"Primera División",["Boca Juniors","River Plate","Racing Club","Independiente","San Lorenzo","Estudiantes","Vélez Sarsfield","Lanús","Rosario Central","Newell's Old Boys"]);
@@ -383,11 +384,12 @@ function update(){
 }
 
 function positionOutput(pos){
+ /* Produção média por jogo: valores calibrados para épocas realistas. */
  const data={
-  PL:{g:.68,a:.13},EE:{g:.38,a:.30},ED:{g:.38,a:.30},
-  MO:{g:.32,a:.34},MC:{g:.15,a:.24},MD:{g:.09,a:.29},
-  ME:{g:.09,a:.29},DC:{g:.055,a:.035},DD:{g:.035,a:.15},
-  DE:{g:.035,a:.15},GR:{g:0,a:0}
+  PL:{g:.43,a:.10},EE:{g:.24,a:.19},ED:{g:.24,a:.19},
+  MO:{g:.20,a:.23},MC:{g:.085,a:.14},MD:{g:.045,a:.17},
+  ME:{g:.045,a:.17},DC:{g:.035,a:.025},DD:{g:.025,a:.085},
+  DE:{g:.025,a:.085},GR:{g:0,a:0}
  };
  return data[pos]||data.MC;
 }
@@ -456,83 +458,71 @@ function calculateRating(apps,goals,assists,pos,overall){
 }
 
 function calculatePotentialGrowth(){
- /* O potencial reage à qualidade real da época, não sobe automaticamente. */
- if(p.apps<8)return 0;
+ /* O potencial evolui devagar; grandes saltos são raros. */
+ if(p.apps<10)return 0;
  let change=0;
- if(p.avg>=9.2)change=2;
- else if(p.avg>=8.8)change=2;
- else if(p.avg>=8.3)change=1;
- else if(p.avg>=7.8)change=1;
- else if(p.avg>=7.3)change=0;
- else if(p.avg>=6.8)change=0;
- else if(p.avg>=6.3)change=-1;
+ if(p.avg>=9.3)change=2;
+ else if(p.avg>=8.6)change=1;
+ else if(p.avg>=7.4)change=0;
+ else if(p.avg>=6.5)change=-1;
  else change=-2;
 
  if(p.pos==="PL"){
-  if(p.goals>=30)change+=1;
-  else if(p.goals>=22)change+=1;
-  else if(p.goals<5&&p.apps>=20)change-=1;
+  if(p.goals>=28&&p.avg>=8.2)change+=1;
+  else if(p.goals<4&&p.apps>=20)change-=1;
  }else if(["EE","ED","MO"].includes(p.pos)){
-  const contributions=p.goals+p.assists;
-  if(contributions>=35)change+=1;
-  else if(contributions>=25)change+=1;
-  else if(contributions<6&&p.apps>=20)change-=1;
+  if(p.goals+p.assists>=27&&p.avg>=8.2)change+=1;
+  else if(p.goals+p.assists<5&&p.apps>=20)change-=1;
  }else if(["MC","MD","ME","DD","DE"].includes(p.pos)){
-  if(p.assists>=12)change+=1;
- }else if(p.pos==="DC"&&p.apps>=25&&p.avg>=7.8){
+  if(p.assists>=10&&p.avg>=8.2)change+=1;
+ }else if(p.pos==="DC"&&p.apps>=25&&p.avg>=8.1){
   change+=1;
  }
 
- if(p.apps<14)change=Math.min(change,1);
- else if(p.apps<20)change=Math.min(change,2);
- if(p.age<=20&&change>0&&p.avg>=9)change+=1;
- else if(p.age>=26&&change>0)change=Math.floor(change*.5);
- if(p.age>=29&&change>0)change=0;
- return Math.max(-2,Math.min(3,Math.round(change)));
+ if(p.apps<18)change=Math.min(change,0);
+ if(p.age>=24&&change>0)change=0;
+ if(p.age>=27)change=Math.min(change,0);
+ return Math.max(-2,Math.min(2,Math.round(change)));
 }
 
 function calculateGrowth(){
  const age=p.age;
  const gap=p.potential-p.overall;
+ let growth=0;
 
- let ageBonus;
- if(age<=18)ageBonus=1.5;
- else if(age<=20)ageBonus=1.3;
- else if(age<=22)ageBonus=1.1;
- else if(age<=24)ageBonus=.8;
- else if(age<=26)ageBonus=.5;
- else if(age<=28)ageBonus=.2;
- else if(age<=30)ageBonus=0;
- else if(age<=32)ageBonus=-.5;
- else ageBonus=-1;
+ /* Crescimento mais lento, com forte desaceleração perto do potencial. */
+ if(age<=18)growth=1.25;
+ else if(age<=20)growth=1.05;
+ else if(age<=22)growth=.8;
+ else if(age<=24)growth=.5;
+ else if(age<=26)growth=.2;
+ else if(age<=28)growth=0;
+ else if(age<=30)growth=-.3;
+ else if(age<=32)growth=-.7;
+ else growth=-1.1;
 
- let performanceBonus=(p.avg-6.6)*2.1;
- let minutesBonus=p.apps>=32?1.5:p.apps>=25?1.1:p.apps>=18?.6:p.apps>=10?.1:-.8;
- let potentialBonus=gap>=25?1.8:gap>=18?1.5:gap>=12?1.1:gap>=7?.7:gap>=3?.3:0;
- let productionBonus=0;
+ growth+=(p.avg-7.0)*.75;
+ if(p.apps>=30)growth+=.45;
+ else if(p.apps>=22)growth+=.2;
+ else if(p.apps<12)growth-=.8;
 
- if(p.pos==="PL"&&p.goals>=25)productionBonus+=1.3;
- else if(p.pos==="PL"&&p.goals>=18)productionBonus+=.8;
- else if(p.pos==="PL"&&p.goals>=12)productionBonus+=.4;
+ if(p.pos==="PL"&&p.goals>=25&&p.avg>=8.1)growth+=.45;
+ if(["EE","ED","MO"].includes(p.pos)&&p.goals+p.assists>=28&&p.avg>=8.1)growth+=.4;
+ if(gap<=2)growth=Math.min(growth,.2);
+ else if(gap<=5)growth=Math.min(growth,1.1);
+ else if(gap<=9)growth=Math.min(growth,2.1);
 
- if(["EE","ED","MO"].includes(p.pos)){
-  if(p.goals+p.assists>=30)productionBonus+=1.2;
-  else if(p.goals+p.assists>=20)productionBonus+=.7;
-  else if(p.goals+p.assists>=12)productionBonus+=.3;
- }
-
- let growth=ageBonus+performanceBonus+minutesBonus+potentialBonus+productionBonus;
-
- if(gap<=2)growth=Math.min(growth,.8);
- else if(gap<=5)growth=Math.min(growth,2.5);
- else if(gap<=9)growth=Math.min(growth,5);
-
- if(age>=30)growth=Math.min(growth,2);
+ if(age>=29)growth=Math.min(growth,.5);
  if(age>=33)growth=Math.min(growth,0);
 
- return Math.round(Math.max(-3,Math.min(5,growth)));
+ let result=Math.round(growth);
+ /* +4/+5 ficam reservados a épocas verdadeiramente extraordinárias. */
+ if(p.avg>=9.25&&p.apps>=28&&age<=22&&gap>=12)result=Math.max(result,4);
+ else if(p.avg>=9.0&&p.apps>=30&&age<=21&&gap>=18)result=Math.max(result,3);
+ return Math.max(-3,Math.min(4,result));
 }
- function simulateSeason(){
+
+function simulateSeason(){
  if(retired)return;
  $("report").classList.remove("hidden");
  $("offers").innerHTML="";
@@ -563,12 +553,14 @@ function calculateGrowth(){
 
  const minutes=apps*rand(wasLoan?72:62,wasLoan?90:90);
  const output=positionOutput(p.pos);
- const qualityFactor=.78+(p.overall/150);
- const randomFactor=rand(85,120)/100;
- const minutesFactor=Math.min(1,minutes/(apps*75));
+ const qualityFactor=.72+(p.overall/300);
+ /* A forma e a eficácia variam de época para época. */
+ const randomFactor=rand(82,118)/100;
+ const minutesFactor=Math.min(1,minutes/(apps*78));
+ const clubFactor=teamLevel>=1.2?1.12:teamLevel>=1.08?1.04:teamLevel>=1?.98:.88;
 
- let goals=Math.round(apps*output.g*qualityFactor*teamLevel*randomFactor*minutesFactor);
- let assists=Math.round(apps*output.a*qualityFactor*teamLevel*randomFactor*minutesFactor);
+ let goals=Math.max(0,Math.round(apps*output.g*qualityFactor*clubFactor*randomFactor*minutesFactor));
+ let assists=Math.max(0,Math.round(apps*output.a*qualityFactor*clubFactor*randomFactor*minutesFactor));
 
  if(p.pos==="GR"){goals=0;assists=0}
 
@@ -610,9 +602,9 @@ function calculateGrowth(){
  else if(potentialIncrease>0)report+="<p>📈 O teu potencial aumentou graças ao teu desempenho.</p>";
  else report+="<p>O teu potencial manteve-se nesta época.</p>";
 
- if(growth>=8)report+="<p>🚀 <b>ÉPOCA EXTRAORDINÁRIA!</b> A tua evolução foi enorme.</p>";
- else if(growth>=5)report+="<p>🔥 Grande evolução! A tua temporada foi um sucesso.</p>";
- else if(growth>=2)report+="<p>📈 Evoluíste bastante nesta época.</p>";
+ if(growth>=4)report+="<p>🚀 <b>ÉPOCA EXTRAORDINÁRIA!</b> Tiveste uma evolução muito rara.</p>";
+ else if(growth>=2)report+="<p>🔥 Grande evolução! A tua temporada foi um sucesso.</p>";
+ else if(growth>=1)report+="<p>📈 Evoluíste nesta época.</p>";
  else if(growth>0)report+="<p>📈 Evoluíste nesta época.</p>";
  else if(growth<0)report+="<p>📉 O teu overall desceu nesta época.</p>";
  else report+="<p>O teu overall manteve-se.</p>";
