@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PRO CAREER 3.11</title>
+<title>PRO CAREER 3.13</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#10151d;color:#f2f4f8;font-family:Arial,sans-serif}
@@ -38,7 +38,7 @@ hr{border:0;border-top:1px solid #344151;margin:17px 0}
 <header>
 <h1>PRO CAREER</h1>
 <p>Constrói a tua carreira. Escreve a tua história.</p>
-<div class="small">VERSION 3.11</div>
+<div class="small">VERSION 3.13</div>
 </header>
 
 <main>
@@ -217,7 +217,7 @@ const parentClubs={
  /* Espanha */
  "Barcelona Atlètic":"Barcelona","Real Madrid Castilla":"Real Madrid",
  "Atlético Madrid B":"Atlético de Madrid","Sevilla Atlético":"Sevilla",
-  "Villarreal B":"Villarreal","Valencia Mestalla":"Valencia",
+ "Villarreal B":"Villarreal","Valencia Mestalla":"Valencia",
  "Real Sociedad B":"Real Sociedad","Girona B":"Girona",
  "Athletic Bilbao B":"Athletic Bilbao",
  /* Alemanha */
@@ -277,7 +277,7 @@ registerLeague("França",2,"Ligue 2",["Bordeaux","Saint-Étienne","Auxerre"]);
 registerLeague("Países Baixos",1,"Eredivisie",["Ajax","PSV","Feyenoord","AZ Alkmaar","FC Twente","Utrecht","Go Ahead Eagles","Heerenveen","Groningen","NEC Nijmegen","NAC Breda"]);
 registerLeague("Bélgica",1,"Pro League",["Club Brugge","Anderlecht","Genk","Gent","Standard Liège","Royal Antwerp","Union Saint-Gilloise"]);
 registerLeague("Escócia",1,"Premiership",["Celtic","Rangers","Aberdeen","Hearts","Hibernian"]);
-registerLeague("Turquia",1,"Süper Lig",["Galatasaray","Fenerbahçe","Beşiktaş","Trabzonspor"]);
+ registerLeague("Turquia",1,"Süper Lig",["Galatasaray","Fenerbahçe","Beşiktaş","Trabzonspor"]);
 registerLeague("Arábia Saudita",1,"Saudi Pro League",["Al Hilal","Al Nassr","Al Ittihad","Al Ahli","Al Ettifaq","Al Shabab"]);
 registerLeague("Brasil",1,"Série A",["Cruzeiro","Flamengo","Palmeiras","Santos","Corinthians","São Paulo","Grêmio","Internacional","Botafogo","Fluminense","Vasco da Gama","Atlético Mineiro","Athletico Paranaense","Coritiba","Bahia","Fortaleza","Sport Recife","Ceará","Vitória"]);
 registerLeague("Argentina",1,"Primera División",["Boca Juniors","River Plate","Racing Club","Independiente","San Lorenzo","Estudiantes","Vélez Sarsfield","Lanús","Rosario Central","Newell's Old Boys"]);
@@ -393,30 +393,29 @@ function positionOutput(pos){
 }
 
 /* Nível aproximado dos clubes para tornar as propostas realistas */
-const eliteClubs=[
-"Real Madrid","Barcelona","Manchester City","Liverpool","Bayern Munich",
-"PSG","Arsenal","Inter Milan","AC Milan","Juventus","Chelsea",
-"Manchester United","Atlético de Madrid","Borussia Dortmund","Bayer Leverkusen",
-"Tottenham","Newcastle United","RB Leipzig","Napoli","Real Madrid"
+const superEliteClubs=[
+ "Real Madrid","Barcelona","Manchester City","Liverpool","Bayern Munich",
+ "PSG","Arsenal","Chelsea","Inter Milan","Juventus","AC Milan",
+ "Manchester United","Atlético de Madrid"
 ];
-
+const eliteClubs=[...superEliteClubs,
+ "Borussia Dortmund","Bayer Leverkusen","Tottenham","Newcastle United",
+ "RB Leipzig","Napoli"
+];
 const strongClubs=[
-"Benfica","Sporting CP","FC Porto","SC Braga","Borussia Dortmund",
-"Bayer Leverkusen","RB Leipzig","Tottenham","Newcastle United",
-"Aston Villa","Napoli","Roma","Atalanta","Ajax","PSV","Feyenoord",
-"Marseille","Monaco","Galatasaray","Fenerbahçe","Flamengo",
-"Palmeiras","River Plate","Boca Juniors","Al Hilal","Al Nassr"
+ "Benfica","Sporting CP","FC Porto","SC Braga","Aston Villa","Roma",
+ "Atalanta","Ajax","PSV","Feyenoord","Marseille","Monaco",
+ "Galatasaray","Fenerbahçe","Flamengo","Palmeiras","River Plate",
+ "Boca Juniors","Al Hilal","Al Nassr","Real Sociedad","Villarreal",
+ "Real Betis","Athletic Bilbao","Eintracht Frankfurt","Stuttgart",
+ "Brighton","West Ham","Fiorentina","Lazio","Lille","Club Brugge"
 ];
-
 const mediumClubs=[
-"Vitória SC","Real Sociedad","Villarreal","Real Betis","Athletic Bilbao",
-"Girona","Eintracht Frankfurt","Stuttgart","Wolfsburg","Brighton",
-"West Ham","Everton","Crystal Palace","Fulham","Brentford",
-"Fiorentina","Lazio","Bologna","Lille","Nice","Rennes","Lens",
-"Club Brugge","Anderlecht","Genk","Celtic","Rangers",
-"Cruzeiro","Corinthians","São Paulo","Grêmio","Internacional",
-"Botafogo","Fluminense","Atlético Mineiro","Monterrey","Tigres UANL",
-"Inter Miami","LAFC","Urawa Red Diamonds"
+ "Vitória SC","Girona","Wolfsburg","Everton","Crystal Palace","Fulham",
+ "Brentford","Bologna","Nice","Rennes","Lens","Anderlecht","Genk",
+ "Celtic","Rangers","Cruzeiro","Corinthians","São Paulo","Grêmio",
+ "Internacional","Botafogo","Fluminense","Atlético Mineiro","Monterrey",
+ "Tigres UANL","Inter Miami","LAFC","Urawa Red Diamonds"
 ];
 
 function clubLevel(club){
@@ -426,7 +425,8 @@ function clubLevel(club){
  if(mediumClubs.includes(club))return 1;
  return .9;
 }
- function winTrophy(level,overall,club){
+
+function winTrophy(level,overall,club){
  if(reserveClubs.includes(club))return null;
  const competition=clubCompetition(club);
  if(chance(.025*level))return "Competição continental - "+club;
@@ -459,22 +459,22 @@ function calculatePotentialGrowth(){
  /* O potencial reage à qualidade real da época, não sobe automaticamente. */
  if(p.apps<8)return 0;
  let change=0;
- if(p.avg>=9.2)change=5;
- else if(p.avg>=8.8)change=4;
- else if(p.avg>=8.3)change=3;
- else if(p.avg>=7.8)change=2;
- else if(p.avg>=7.3)change=1;
+ if(p.avg>=9.2)change=2;
+ else if(p.avg>=8.8)change=2;
+ else if(p.avg>=8.3)change=1;
+ else if(p.avg>=7.8)change=1;
+ else if(p.avg>=7.3)change=0;
  else if(p.avg>=6.8)change=0;
  else if(p.avg>=6.3)change=-1;
  else change=-2;
 
  if(p.pos==="PL"){
-  if(p.goals>=30)change+=2;
+  if(p.goals>=30)change+=1;
   else if(p.goals>=22)change+=1;
   else if(p.goals<5&&p.apps>=20)change-=1;
  }else if(["EE","ED","MO"].includes(p.pos)){
   const contributions=p.goals+p.assists;
-  if(contributions>=35)change+=2;
+  if(contributions>=35)change+=1;
   else if(contributions>=25)change+=1;
   else if(contributions<6&&p.apps>=20)change-=1;
  }else if(["MC","MD","ME","DD","DE"].includes(p.pos)){
@@ -485,11 +485,10 @@ function calculatePotentialGrowth(){
 
  if(p.apps<14)change=Math.min(change,1);
  else if(p.apps<20)change=Math.min(change,2);
- if(p.age<=20&&change>0)change+=1;
- else if(p.age<=23&&change>0)change+=.5;
+ if(p.age<=20&&change>0&&p.avg>=9)change+=1;
  else if(p.age>=26&&change>0)change=Math.floor(change*.5);
  if(p.age>=29&&change>0)change=0;
- return Math.max(-3,Math.min(7,Math.round(change)));
+ return Math.max(-2,Math.min(3,Math.round(change)));
 }
 
 function calculateGrowth(){
@@ -497,17 +496,17 @@ function calculateGrowth(){
  const gap=p.potential-p.overall;
 
  let ageBonus;
- if(age<=18)ageBonus=2.3;
- else if(age<=20)ageBonus=2.1;
- else if(age<=22)ageBonus=1.8;
- else if(age<=24)ageBonus=1.4;
- else if(age<=26)ageBonus=.9;
- else if(age<=28)ageBonus=.35;
+ if(age<=18)ageBonus=1.5;
+ else if(age<=20)ageBonus=1.3;
+ else if(age<=22)ageBonus=1.1;
+ else if(age<=24)ageBonus=.8;
+ else if(age<=26)ageBonus=.5;
+ else if(age<=28)ageBonus=.2;
  else if(age<=30)ageBonus=0;
  else if(age<=32)ageBonus=-.5;
  else ageBonus=-1;
 
- let performanceBonus=(p.avg-6.6)*3.2;
+ let performanceBonus=(p.avg-6.6)*2.1;
  let minutesBonus=p.apps>=32?1.5:p.apps>=25?1.1:p.apps>=18?.6:p.apps>=10?.1:-.8;
  let potentialBonus=gap>=25?1.8:gap>=18?1.5:gap>=12?1.1:gap>=7?.7:gap>=3?.3:0;
  let productionBonus=0;
@@ -531,10 +530,9 @@ function calculateGrowth(){
  if(age>=30)growth=Math.min(growth,2);
  if(age>=33)growth=Math.min(growth,0);
 
- return Math.round(Math.max(-2,Math.min(10,growth)));
+ return Math.round(Math.max(-3,Math.min(5,growth)));
 }
-
-function simulateSeason(){
+ function simulateSeason(){
  if(retired)return;
  $("report").classList.remove("hidden");
  $("offers").innerHTML="";
@@ -668,24 +666,27 @@ function promote(){
 
 /* O mercado ajusta o nível dos interessados ao overall e à época do jogador. */
 function generateOffers(){
- if(!chance(.78))return;
+ const overall=p.overall;
+ let possible=[];
+ let tier="Desenvolvimento";
 
- const formBonus=(p.avg>=8.2?2:p.avg>=7.7?1:p.avg>0&&p.avg<6.5?-1:0)
-  +(p.apps>=28?1:0);
- const effectiveOverall=p.overall+formBonus;
- let possible;
-
- if(effectiveOverall>=95){
+ /* Um jogador de 95+ só recebe propostas de verdadeiros candidatos ao topo.
+    Aos 99, não aparecem clubes médios nem equipas de segunda linha. */
+ if(overall>=95){
+  possible=markets.filter(c=>superEliteClubs.includes(c));
+  tier="Super-elite";
+ }else if(overall>=90){
   possible=markets.filter(c=>eliteClubs.includes(c));
- }else if(effectiveOverall>=90){
+  tier="Elite";
+ }else if(overall>=85){
   possible=markets.filter(c=>eliteClubs.includes(c)||strongClubs.includes(c));
- }else if(effectiveOverall>=85){
-  possible=markets.filter(c=>eliteClubs.includes(c)||strongClubs.includes(c));
- }else if(effectiveOverall>=80){
+  tier="Topo europeu";
+ }else if(overall>=80){
   possible=markets.filter(c=>eliteClubs.includes(c)||strongClubs.includes(c)||mediumClubs.includes(c));
- }else if(effectiveOverall>=75){
+  tier="Clubes competitivos";
+ }else if(overall>=75){
   possible=markets.filter(c=>clubLevel(c)>=1);
- }else if(effectiveOverall>=65){
+ }else if(overall>=65){
   possible=markets.filter(c=>clubLevel(c)>=.9);
  }else{
   possible=markets.filter(c=>clubLevel(c)<=1.08);
@@ -694,22 +695,18 @@ function generateOffers(){
  possible=possible.filter(c=>c!==p.club&&!reserveClubs.includes(c));
  if(!possible.length)return;
 
- /* A partir dos 85, os gigantes passam a ser uma possibilidade real.
-    Aos 90+, os clubes de elite têm prioridade clara. */
- function weight(club){
-  const level=clubLevel(club);
-  let w=1;
-  if(effectiveOverall>=95)w=eliteClubs.includes(club)?5:0;
-  else if(effectiveOverall>=90)w=eliteClubs.includes(club)?5:strongClubs.includes(club)?1.5:0;
-  else if(effectiveOverall>=85)w=eliteClubs.includes(club)?3.5:strongClubs.includes(club)?1.8:0;
-  else if(effectiveOverall>=80)w=eliteClubs.includes(club)?2:strongClubs.includes(club)?2.2:1;
-  else if(effectiveOverall>=75)w=level>=1.08?2:1;
-  else w=1;
-  if(p.avg>=8.2&&level>=1.08)w*=1.35;
-  if(p.avg>0&&p.avg<6.5&&level>=1.08)w*=.45;
-  return w;
- }
+ /* Para jogadores de 95+, as propostas aparecem sempre e são escolhidas
+    exclusivamente entre os superclubes disponíveis. */
+ if(overall>=95&&!possible.length)return;
+ if(overall<95&&!chance(overall>=90?.9:.78))return;
 
+ function weight(club){
+  if(overall>=95)return 10;
+  if(overall>=90)return superEliteClubs.includes(club)?8:3;
+  if(overall>=85)return superEliteClubs.includes(club)?5:eliteClubs.includes(club)?3:1.5;
+  if(overall>=80)return superEliteClubs.includes(club)?3:eliteClubs.includes(club)?2:1;
+  return clubLevel(club)>=1.08?2:1;
+ }
  function drawWeighted(list){
   const total=list.reduce((sum,c)=>sum+weight(c),0);
   let r=Math.random()*total;
@@ -717,8 +714,7 @@ function generateOffers(){
   return list[list.length-1];
  }
 
- let count=effectiveOverall>=90?(chance(.55)?3:2):effectiveOverall>=85?(chance(.45)?2:1):(chance(.3)?2:1);
- count=Math.min(count,possible.length);
+ let count=overall>=95?Math.min(3,possible.length):overall>=90?(chance(.65)?3:2):overall>=85?(chance(.5)?2:1):(chance(.3)?2:1);
  const selected=[];
  while(selected.length<count&&possible.length){
   const club=drawWeighted(possible);
@@ -727,17 +723,14 @@ function generateOffers(){
  }
  pendingOffers=selected;
 
+ const tierNames=overall>=95?"Super-elite":overall>=90?"Elite":tier;
  $("offers").innerHTML="<h3>📩 PROPOSTAS DE TRANSFERÊNCIA</h3>"+
- selected.map((c,i)=>{
-  let description="Interesse em contratar-te.";
-  if(eliteClubs.includes(c))description="Um gigante europeu quer garantir a tua contratação.";
-  else if(strongClubs.includes(c))description="Um clube de topo está atento à tua evolução.";
-  else if(clubLevel(c)>=1)description="Um clube competitivo quer reforçar o plantel.";
-  else description="Uma oportunidade para continuares a tua carreira.";
-  const competition=clubCompetition(c);
-  const division=competition.country+" "+competition.division+" - "+competition.league;
-  return "<div class='news'><b>"+c+"</b><p>"+division+"</p><p>"+description+"</p><p>Nível do clube: "+(eliteClubs.includes(c)?"Elite":clubLevel(c)>=1.08?"Forte":clubLevel(c)>=1?"Competitivo":"Desenvolvimento")+"</p><button onclick='acceptOffer("+i+")'>ACEITAR PROPOSTA</button></div>";
- }).join("");
+  (overall>=95?"<p class='small'>O teu estatuto de estrela mundial atraiu os maiores clubes do futebol.</p>":"")+
+  selected.map((c,i)=>{
+   const competition=clubCompetition(c);
+   const division=competition.country+" "+competition.division+" - "+competition.league;
+   return "<div class='news'><b>"+c+"</b><p>"+division+"</p><p>"+tierNames+" — proposta de contratação.</p><button onclick='acceptOffer("+i+")'>ACEITAR PROPOSTA</button></div>";
+  }).join("");
 }
 
 function generateLoanOffers(){
