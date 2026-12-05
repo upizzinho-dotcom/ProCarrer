@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>PRO CAREER 3.10</title>
+<title>PRO CAREER 3.11</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#10151d;color:#f2f4f8;font-family:Arial,sans-serif}
@@ -39,7 +39,7 @@ hr{border:0;border-top:1px solid #344151;margin:17px 0}
 <header>
 <h1>PRO CAREER</h1>
 <p>Constrói a tua carreira. Escreve a tua história.</p>
-<div class="small">VERSION 3.10</div>
+<div class="small">VERSION 3.11</div>
 </header>
 
 <main>
@@ -203,15 +203,99 @@ const clubs = [
 ];
 
 const parentClubs={
-"Benfica B":"Benfica","Sporting B":"Sporting CP","FC Porto B":"FC Porto",
-"Bayern II":"Bayern Munich","Ajax U21":"Ajax",
-"Real Sociedad B":"Real Sociedad","Brighton U21":"Brighton"
+ /* Portugal */
+ "Benfica B":"Benfica","Sporting B":"Sporting CP","FC Porto B":"FC Porto",
+ "SC Braga B":"SC Braga","Vitória SC B":"Vitória SC",
+ "Casa Pia Sub-23":"Casa Pia","Estoril Praia Sub-23":"Estoril Praia",
+ "Rio Ave Sub-23":"Rio Ave","Famalicão Sub-23":"Famalicão",
+ "Leixões Sub-23":"Leixões",
+ /* Inglaterra */
+ "Manchester City U21":"Manchester City","Chelsea U21":"Chelsea",
+ "Arsenal U21":"Arsenal","Liverpool U21":"Liverpool",
+ "Manchester United U21":"Manchester United","Tottenham U21":"Tottenham",
+ "Newcastle United U21":"Newcastle United","Brighton U21":"Brighton",
+ "West Ham U21":"West Ham","Aston Villa U21":"Aston Villa",
+ /* Espanha */
+ "Barcelona Atlètic":"Barcelona","Real Madrid Castilla":"Real Madrid",
+ "Atlético Madrid B":"Atlético de Madrid","Sevilla Atlético":"Sevilla",
+ "Villarreal B":"Villarreal","Valencia Mestalla":"Valencia",
+ "Real Sociedad B":"Real Sociedad","Girona B":"Girona",
+ "Athletic Bilbao B":"Athletic Bilbao",
+ /* Alemanha */
+ "Bayern II":"Bayern Munich","Borussia Dortmund II":"Borussia Dortmund",
+ "RB Leipzig U19":"RB Leipzig","Schalke 04 II":"Schalke 04",
+ "Stuttgart II":"Stuttgart","Werder Bremen II":"Werder Bremen",
+ "Hamburg II":"Hamburg","Eintracht Frankfurt U19":"Eintracht Frankfurt",
+ /* França */
+ "PSG U19":"PSG","Lyon B":"Lyon","Monaco B":"Monaco",
+ "Marseille B":"Marseille","Lille U19":"Lille","Rennes U19":"Rennes",
+ /* Países Baixos */
+ "Ajax U21":"Ajax","Jong Ajax":"Ajax","Jong PSV":"PSV",
+ "Jong AZ":"AZ Alkmaar","Feyenoord U21":"Feyenoord",
+ "FC Utrecht U21":"Utrecht","FC Twente U21":"FC Twente",
+ /* Itália */
+ "Juventus Next Gen":"Juventus","Milan Futuro":"AC Milan",
+ "Inter U23":"Inter Milan","Atalanta U23":"Atalanta",
+ "Roma Primavera":"Roma","Fiorentina Primavera":"Fiorentina",
+ /* Arábia Saudita */
+ "Al Nassr U21":"Al Nassr","Al Hilal U21":"Al Hilal",
+ "Al Ittihad U21":"Al Ittihad","Al Ahli U21":"Al Ahli",
+ "Al Ettifaq U21":"Al Ettifaq",
+ /* Brasil */
+ "Flamengo Sub-20":"Flamengo","Palmeiras Sub-20":"Palmeiras",
+ "Santos Sub-20":"Santos","Corinthians Sub-20":"Corinthians",
+ "São Paulo Sub-20":"São Paulo","Grêmio Sub-20":"Grêmio",
+ "Internacional Sub-20":"Internacional","Fluminense Sub-20":"Fluminense",
+ "Botafogo Sub-20":"Botafogo","Cruzeiro Sub-20":"Cruzeiro",
+ /* Outros */
+ "Club Brugge U21":"Club Brugge","Anderlecht Futures":"Anderlecht",
+ "Genk U21":"Genk","Celtic B":"Celtic","Rangers B":"Rangers",
+ "LA Galaxy II":"LA Galaxy","New York City FC II":"New York City FC"
 };
 
+/* Garante que todas as equipas B e as respetivas equipas principais existem. */
+clubs.splice(0,clubs.length,...new Set([...clubs,...Object.keys(parentClubs),...Object.values(parentClubs)]));
 const reserveClubs=Object.keys(parentClubs);
+const markets=[...new Set(clubs.filter(c=>!reserveClubs.includes(c))) ];
 
-/* Todos os clubes disponíveis no mercado */
-const markets=[...new Set(clubs.filter(c=>!reserveClubs.includes(c)))];
+/* País e divisão usados nas propostas e nos títulos. */
+const clubCompetitions={};
+function registerLeague(country,division,league,names){
+ names.forEach(name=>clubCompetitions[name]={country,division,league});
+}
+registerLeague("Portugal",1,"Liga Portugal",["Benfica","Sporting CP","FC Porto","SC Braga","Vitória SC","Boavista","Rio Ave","Gil Vicente","Moreirense","Famalicão","Estoril Praia","Casa Pia","Arouca","Farense","Nacional","Santa Clara"]);
+registerLeague("Portugal",2,"Liga Portugal 2",["Académico de Viseu","Leixões","Marítimo","Belenenses","UD Leiria","Tondela"]);
+registerLeague("Espanha",1,"LaLiga",["Real Madrid","Barcelona","Atlético de Madrid","Sevilla","Valencia","Villarreal","Real Betis","Athletic Bilbao","Real Sociedad","Girona","Espanyol","Getafe","Osasuna","Celta de Vigo","Rayo Vallecano","Mallorca","Las Palmas"]);
+registerLeague("Espanha",2,"LaLiga 2",["Deportivo La Coruña","Málaga","Granada","Almería","Racing Santander","Sporting Gijón","Real Zaragoza"]);
+registerLeague("Alemanha",1,"Bundesliga",["Bayern Munich","Borussia Dortmund","Bayer Leverkusen","RB Leipzig","Eintracht Frankfurt","Stuttgart","Wolfsburg","Hoffenheim","Freiburg","Werder Bremen","Mainz 05","Augsburg","Borussia Mönchengladbach"]);
+registerLeague("Alemanha",2,"2. Bundesliga",["Schalke 04","Hamburg","Hertha Berlin","Kaiserslautern","Nürnberg","Hannover 96","Fortuna Düsseldorf"]);
+registerLeague("Inglaterra",1,"Premier League",["Arsenal","Chelsea","Liverpool","Manchester United","Manchester City","Tottenham","Newcastle United","Aston Villa","Brighton","West Ham","Everton","Crystal Palace","Fulham","Brentford","Bournemouth","Wolverhampton","Nottingham Forest"]);
+registerLeague("Inglaterra",2,"Championship",["Leicester City","Southampton","Leeds United","Sunderland","Derby County","Blackburn Rovers","Middlesbrough","Norwich City","Ipswich Town","Coventry City","Watford","Preston North End"]);
+registerLeague("Itália",1,"Serie A",["AC Milan","Inter Milan","Juventus","Napoli","Roma","Lazio","Atalanta","Fiorentina","Torino","Bologna","Genoa","Cagliari","Udinese","Sassuolo","Monza"]);
+registerLeague("Itália",2,"Serie B",["Sampdoria","Parma","Palermo"]);
+registerLeague("França",1,"Ligue 1",["Marseille","PSG","Lyon","Monaco","Lille","Nice","Rennes","Lens","Nantes","Strasbourg","Toulouse","Montpellier"]);
+registerLeague("França",2,"Ligue 2",["Bordeaux","Saint-Étienne","Auxerre"]);
+registerLeague("Países Baixos",1,"Eredivisie",["Ajax","PSV","Feyenoord","AZ Alkmaar","FC Twente","Utrecht","Go Ahead Eagles","Heerenveen","Groningen","NEC Nijmegen","NAC Breda"]);
+registerLeague("Bélgica",1,"Pro League",["Club Brugge","Anderlecht","Genk","Gent","Standard Liège","Royal Antwerp","Union Saint-Gilloise"]);
+registerLeague("Escócia",1,"Premiership",["Celtic","Rangers","Aberdeen","Hearts","Hibernian"]);
+registerLeague("Turquia",1,"Süper Lig",["Galatasaray","Fenerbahçe","Beşiktaş","Trabzonspor"]);
+registerLeague("Arábia Saudita",1,"Saudi Pro League",["Al Hilal","Al Nassr","Al Ittihad","Al Ahli","Al Ettifaq","Al Shabab"]);
+registerLeague("Brasil",1,"Série A",["Cruzeiro","Flamengo","Palmeiras","Santos","Corinthians","São Paulo","Grêmio","Internacional","Botafogo","Fluminense","Vasco da Gama","Atlético Mineiro","Athletico Paranaense","Coritiba","Bahia","Fortaleza","Sport Recife","Ceará","Vitória"]);
+registerLeague("Argentina",1,"Primera División",["Boca Juniors","River Plate","Racing Club","Independiente","San Lorenzo","Estudiantes","Vélez Sarsfield","Lanús","Rosario Central","Newell's Old Boys"]);
+registerLeague("Uruguai",1,"Primera División",["Peñarol","Nacional"]);
+registerLeague("Chile",1,"Primera División",["Colo-Colo","Universidad de Chile","Universidad Católica"]);
+registerLeague("Peru",1,"Liga 1",["Alianza Lima","Sporting Cristal"]);
+registerLeague("Estados Unidos",1,"MLS",["LA Galaxy","Inter Miami","New York City FC","New York Red Bulls","Seattle Sounders","Portland Timbers","Atlanta United","LAFC","Toronto FC","Vancouver Whitecaps","CF Montréal"]);
+registerLeague("México",1,"Liga MX",["Club América","Chivas Guadalajara","Cruz Azul","Tigres UANL","Monterrey","Pachuca","Pumas UNAM","Santos Laguna"]);
+registerLeague("Japão",1,"J1 League",["Urawa Red Diamonds","Yokohama F. Marinos","Kashima Antlers","Vissel Kobe"]);
+registerLeague("Austrália",1,"A-League",["Sydney FC","Melbourne Victory","Melbourne City","Western Sydney Wanderers"]);
+registerLeague("Catar",1,"Qatar Stars League",["Al Sadd","Al Duhail"]);
+registerLeague("Irão",1,"Persian Gulf Pro League",["Persepolis","Esteghlal"]);
+registerLeague("Nova Zelândia",1,"National League",["Auckland City"]);
+
+function clubCompetition(club){
+ return clubCompetitions[club]||{country:"Internacional",division:1,league:"Liga principal"};
+}
 
 const loanClubs=[
 {name:"Estoril Praia",level:68},{name:"Casa Pia",level:67},
@@ -289,7 +373,7 @@ function update(){
 
  $("potentialInfo").textContent=
  "Potencial inicial: "+p.basePotential+
- " | Evolução do potencial: +"+p.potentialGrowth+
+ " | Evolução do potencial: "+(p.potentialGrowth>0?"+":"")+p.potentialGrowth+
  " | Potencial máximo: 99";
 
  $("trophies").innerHTML=trophies.length?trophies.map(t=>"<div class='news'>🏆 "+t+"</div>").join(""):"Ainda sem títulos.";
@@ -344,10 +428,11 @@ function clubLevel(club){
 }
 
 function winTrophy(level,overall,club){
- if(reserveClubs.includes(club))return chance(.18)?"Campeonato de reservas":null;
- if(chance(.025*level))return "Competição continental";
- if(chance(.07*level))return "Taça nacional";
- if(chance(.13*level))return "Campeonato nacional";
+ if(reserveClubs.includes(club))return null;
+ const competition=clubCompetition(club);
+ if(chance(.025*level))return "Competição continental - "+club;
+ if(chance(.07*level))return "Taça de "+competition.country+" - "+club;
+ if(chance(.13*level))return "Liga de "+competition.country+" - "+club;
  return null;
 }
 
@@ -372,30 +457,40 @@ function calculateRating(apps,goals,assists,pos,overall){
 }
 
 function calculatePotentialGrowth(){
- if(p.age>=29)return 0;
- let increase=0;
+ /* O potencial reage à qualidade real da época, não sobe automaticamente. */
+ if(p.apps<8)return 0;
+ let change=0;
+ if(p.avg>=9.2)change=5;
+ else if(p.avg>=8.8)change=4;
+ else if(p.avg>=8.3)change=3;
+ else if(p.avg>=7.8)change=2;
+ else if(p.avg>=7.3)change=1;
+ else if(p.avg>=6.8)change=0;
+ else if(p.avg>=6.3)change=-1;
+ else change=-2;
 
- if(p.avg>=9.0)increase=4;
- else if(p.avg>=8.5)increase=3;
- else if(p.avg>=8.0)increase=2;
- else if(p.avg>=7.5)increase=1;
- else if(p.avg>=7.0)increase=.5;
-
- if(p.apps<10)return 0;
- if(p.apps<18)increase=Math.min(increase,1);
-
- if(p.pos==="PL"&&p.goals>=25)increase+=1;
- else if(p.pos==="PL"&&p.goals>=18)increase+=.5;
-
- if(["EE","ED","MO"].includes(p.pos)){
-  if(p.goals+p.assists>=30)increase+=1;
-  else if(p.goals+p.assists>=20)increase+=.5;
+ if(p.pos==="PL"){
+  if(p.goals>=30)change+=2;
+  else if(p.goals>=22)change+=1;
+  else if(p.goals<5&&p.apps>=20)change-=1;
+ }else if(["EE","ED","MO"].includes(p.pos)){
+  const contributions=p.goals+p.assists;
+  if(contributions>=35)change+=2;
+  else if(contributions>=25)change+=1;
+  else if(contributions<6&&p.apps>=20)change-=1;
+ }else if(["MC","MD","ME","DD","DE"].includes(p.pos)){
+  if(p.assists>=12)change+=1;
+ }else if(p.pos==="DC"&&p.apps>=25&&p.avg>=7.8){
+  change+=1;
  }
 
- if(p.age<=20&&increase>0)increase+=.5;
- if(p.age>=25)increase*=.5;
-
- return Math.min(4,Math.round(increase));
+ if(p.apps<14)change=Math.min(change,1);
+ else if(p.apps<20)change=Math.min(change,2);
+ if(p.age<=20&&change>0)change+=1;
+ else if(p.age<=23&&change>0)change+=.5;
+ else if(p.age>=26&&change>0)change=Math.floor(change*.5);
+ if(p.age>=29&&change>0)change=0;
+ return Math.max(-3,Math.min(7,Math.round(change)));
 }
 
 function calculateGrowth(){
@@ -553,9 +648,11 @@ function simulateSeason(){
 function checkPromotion(){
  const parent=parentClubs[p.club];
  if(!parent)return;
- const eligible=p.overall>=65&&p.age<=24&&p.avg>=7&&p.apps>=15;
+ const parentLevel=clubLevel(parent);
+ const requiredOverall=parentLevel>=1.2?74:parentLevel>=1.08?69:64;
+ const eligible=p.overall>=requiredOverall&&p.age<=25&&p.avg>=7.1&&p.apps>=15;
 
- if(eligible&&chance(.55)){
+ if(eligible&&chance(.5)){
   $("promotion").innerHTML="<div class='news'><b>📣 INTERESSE DA EQUIPA PRINCIPAL</b><p>"+parent+" está a considerar promover-te à equipa A.</p><button onclick='promote()'>ACEITAR PROMOÇÃO</button></div>";
  }
 }
@@ -606,7 +703,9 @@ function generateOffers(){
   else if(clubLevel(c)>=1.08)description="Um clube de topo está atento à tua evolução.";
   else if(clubLevel(c)>=1)description="Um clube competitivo quer reforçar o plantel.";
   else description="Uma oportunidade para continuares a tua carreira.";
-  return "<div class='news'><b>"+c+"</b><p>"+description+"</p><p>Nível do clube: "+(clubLevel(c)>=1.2?"Elite":clubLevel(c)>=1.08?"Forte":clubLevel(c)>=1?"Competitivo":"Desenvolvimento")+"</p><button onclick='acceptOffer("+i+")'>ACEITAR PROPOSTA</button></div>";
+  const competition=clubCompetition(c);
+  const division=competition.country+" "+competition.division+" - "+competition.league;
+  return "<div class='news'><b>"+c+"</b><p>"+division+"</p><p>"+description+"</p><p>Nível do clube: "+(clubLevel(c)>=1.2?"Elite":clubLevel(c)>=1.08?"Forte":clubLevel(c)>=1?"Competitivo":"Desenvolvimento")+"</p><button onclick='acceptOffer("+i+")'>ACEITAR PROPOSTA</button></div>";
  }).join("");
 }
 
